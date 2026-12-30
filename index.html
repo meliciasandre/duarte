@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presidenciais Xislândia</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        editorial: {
+                            bg: '#FAFAFA',
+                            midnight: '#0F172A',
+                            slate: '#334155',
+                            muted: '#64748B',
+                            border: '#E5E7EB',
+                            gold: '#C5A059',
+                            amber: '#B45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAFAFA;
+            color: #0F172A;
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .fade-in {
+            animation: editorialFade 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes editorialFade {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-editorial {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 16px -4px rgba(15, 23, 42, 0.04);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .card-editorial:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+            border-color: #CBD5E1;
+        }
+        .timer-speaking {
+            border-color: #C5A059 !important;
+            box-shadow: 0 0 0 1px #C5A059, 0 16px 32px -8px rgba(197, 160, 89, 0.22) !important;
+        }
+        .debate-dark-mode {
+            background-color: #0B1120 !important;
+            color: #F8FAFC !important;
+        }
+        .debate-dark-mode .card-debate {
+            background-color: #111827 !important;
+            border-color: #1F2937 !important;
+        }
+        .debate-dark-mode .debate-text-muted {
+            color: #94A3B8 !important;
+        }
+        .debate-dark-mode .debate-timer-digits {
+            color: #F8FAFC !important;
+        }
+        .debate-dark-mode .debate-toolbar {
+            background-color: #111827 !important;
+            border-color: #1F2937 !important;
+        }
+        .debate-dark-mode .debate-btn-secondary {
+            background-color: #1F2937 !important;
+            color: #E2E8F0 !important;
+            border-color: #374151 !important;
+        }
+        .debate-dark-mode .debate-btn-secondary:hover {
+            background-color: #374151 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Cabeçalho Minimalista Editorial (Sem Logótipo) -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-editorial-border sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between py-4 md:py-0 md:h-20 gap-3 md:gap-0">
+                <!-- Título Puro -->
+                <div class="cursor-pointer" onclick="switchTab('polls')">
+                    <h1 class="font-serif text-2xl sm:text-[26px] font-bold tracking-tight text-editorial-midnight leading-none">
+                        Presidenciais Xislândia
+                    </h1>
+                </div>
+
+                <!-- Navegação Limpa -->
+                <nav class="flex items-center justify-between md:justify-end gap-1 sm:gap-2 overflow-x-auto pb-1 md:pb-0">
+                    <button id="nav-polls" onclick="switchTab('polls')"
+                        class="whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-editorial-midnight text-white">
+                        Sondagens &amp; Perfis
+                    </button>
+                    <button id="nav-debates" onclick="switchTab('debates')"
+                        class="whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-editorial-slate hover:text-editorial-midnight hover:bg-slate-100">
+                        Debates
+                    </button>
+                    <span class="hidden sm:inline-block h-5 w-px bg-editorial-border mx-1"></span>
+                    <button id="nav-private" onclick="switchTab('private')"
+                        class="whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 border border-editorial-border text-editorial-slate hover:border-editorial-midnight hover:text-editorial-midnight">
+                        Zona Privada
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- ==================== SEPARADOR 1: SONDAGENS & PERFIS ==================== -->
+        <section id="section-polls" class="space-y-10 fade-in">
+            <!-- Cabeçalho da Secção -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-editorial-border pb-6">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-editorial-gold mb-2">Panorama Eleitoral</p>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-editorial-midnight tracking-tight">Sondagens &amp; Perfis</h2>
+                </div>
+                <p class="text-sm text-editorial-muted max-w-md sm:text-right">
+                    Acompanhe a evolução das intenções de voto e conheça os candidatos às eleições presidenciais de Xislândia.
+                </p>
+            </div>
+
+            <!-- Estatísticas Rápidas -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                <div class="card-editorial rounded-xl p-5 sm:p-6">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-editorial-muted">Total de Candidatos</p>
+                    <p id="stat-total-candidates" class="font-serif text-3xl sm:text-4xl font-semibold text-editorial-midnight mt-2">0</p>
+                </div>
+                <div class="card-editorial rounded-xl p-5 sm:p-6">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-editorial-muted">Líder Atual</p>
+                    <p id="stat-leader-name" class="font-serif text-2xl sm:text-3xl font-semibold text-editorial-midnight mt-2 truncate">—</p>
+                    <p id="stat-leader-poll" class="text-xs font-semibold text-editorial-amber mt-1">—</p>
+                </div>
+                <div class="card-editorial rounded-xl p-5 sm:p-6">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-editorial-muted">Soma das Percentagens</p>
+                    <p id="stat-total-percent" class="font-serif text-3xl sm:text-4xl font-semibold text-editorial-midnight mt-2">0.0%</p>
+                    <p id="stat-undecided" class="text-xs text-editorial-muted mt-1">—</p>
+                </div>
+            </div>
+
+            <!-- Gráfico de Barras Interativo -->
+            <div class="card-editorial rounded-2xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h3 class="font-serif text-xl sm:text-2xl font-semibold text-editorial-midnight">Intenção de Voto</h3>
+                        <p class="text-sm text-editorial-muted mt-0.5">Distribuição percentual consolidada dos candidatos.</p>
+                    </div>
+                    <span class="text-[11px] font-semibold uppercase tracking-widest text-editorial-muted bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
+                        Atualização em tempo real
+                    </span>
+                </div>
+                <div class="relative w-full h-72 sm:h-96">
+                    <canvas id="pollsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Grelha de Perfis -->
+            <div>
+                <div class="flex items-end justify-between mb-6">
+                    <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-editorial-midnight">Candidatos</h3>
+                    <span class="text-xs font-medium text-editorial-muted">Ordenados por intenção de voto</span>
+                </div>
+                <div id="profiles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Injetado via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SEPARADOR 2: DEBATES ==================== -->
+        <section id="section-debates" class="hidden space-y-8 fade-in">
+            <!-- Barra de Controlos de Debate -->
+            <div class="debate-toolbar card-editorial rounded-2xl p-5 sm:p-6 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-5">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-editorial-gold mb-1">Modo de Projeção</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-semibold">Cronómetros de Debate</h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 w-full xl:w-auto">
+                    <!-- Modo de Tempo -->
+                    <select id="timer-mode-select" onchange="changeTimerMode()"
+                        class="debate-btn-secondary px-3.5 py-2.5 rounded-lg border border-editorial-border bg-white text-sm font-medium text-editorial-midnight outline-none focus:border-editorial-gold cursor-pointer">
+                        <option value="up">Crescente (00:00)</option>
+                        <option value="down-120">Decrescente (02:00)</option>
+                        <option value="down-300">Decrescente (05:00)</option>
+                    </select>
+
+                    <!-- Pausar Todos -->
+                    <button onclick="pauseAllTimers()"
+                        class="px-4 py-2.5 rounded-lg bg-editorial-midnight hover:bg-slate-800 text-white text-sm font-semibold transition">
+                        Pausar Todos
+                    </button>
+
+                    <!-- Reiniciar Todos -->
+                    <button onclick="resetAllTimers()"
+                        class="debate-btn-secondary px-4 py-2.5 rounded-lg border border-editorial-border bg-white hover:bg-slate-50 text-editorial-midnight text-sm font-semibold transition">
+                        Reiniciar Todos
+                    </button>
+
+                    <!-- Modo Escuro para Projeção -->
+                    <button id="btn-debate-theme" onclick="toggleDebateDarkMode()"
+                        class="debate-btn-secondary px-4 py-2.5 rounded-lg border border-editorial-border bg-white hover:bg-slate-50 text-editorial-midnight text-sm font-semibold transition">
+                        Fundo Escuro
+                    </button>
+
+                    <!-- Ecrã Inteiro -->
+                    <button onclick="toggleFullscreen()"
+                        class="debate-btn-secondary px-4 py-2.5 rounded-lg border border-editorial-border bg-white hover:bg-slate-50 text-editorial-midnight text-sm font-semibold transition">
+                        Ecrã Inteiro
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grelha de Cronómetros -->
+            <div id="debates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Injetado via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== SEPARADOR 3: ZONA PRIVADA ==================== -->
+        <section id="section-private" class="hidden fade-in">
+            <!-- Ecrã de Login (Minimalista, Sem Logótipo) -->
+            <div id="private-login-view" class="max-w-md mx-auto mt-10 sm:mt-20 card-editorial rounded-2xl p-8 sm:p-10">
+                <div class="text-center mb-8">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-editorial-gold mb-2">Acesso Reservado</p>
+                    <h2 class="font-serif text-3xl font-semibold text-editorial-midnight">Zona Privada</h2>
+                    <p class="text-sm text-editorial-muted mt-2">Introduza a palavra-passe de administração para gerir os candidatos e as sondagens.</p>
+                </div>
+                <form onsubmit="handleLogin(event)" class="space-y-5">
+                    <div>
+                        <label for="login-password" class="block text-xs font-semibold uppercase tracking-wider text-editorial-slate mb-2">Palavra-passe</label>
+                        <input type="password" id="login-password" placeholder="••••" required autocomplete="off"
+                            class="w-full px-4 py-3 rounded-lg border border-editorial-border focus:outline-none focus:border-editorial-midnight focus:ring-1 focus:ring-editorial-midnight text-center text-xl tracking-[0.35em] transition">
+                    </div>
+                    <div id="login-error" class="hidden p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm text-center font-medium">
+                        Palavra-passe incorreta.
+                    </div>
+                    <button type="submit"
+                        class="w-full py-3 rounded-lg bg-editorial-midnight hover:bg-slate-800 text-white text-sm font-semibold tracking-wide transition">
+                        Entrar
+                    </button>
+                </form>
+            </div>
+
+            <!-- Painel de Gestão -->
+            <div id="private-dashboard-view" class="hidden space-y-10">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-editorial-border pb-6">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-editorial-gold mb-2">Administração</p>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-editorial-midnight tracking-tight">Gestão de Candidatos</h2>
+                    </div>
+                    <button onclick="handleLogout()"
+                        class="px-4 py-2.5 rounded-lg border border-red-200 text-red-700 bg-red-50 hover:bg-red-100 text-sm font-semibold transition self-start sm:self-auto">
+                        Terminar Sessão
+                    </button>
+                </div>
+
+                <!-- Formulário de Novo Candidato -->
+                <div class="card-editorial rounded-2xl p-6 sm:p-8">
+                    <h3 class="font-serif text-xl sm:text-2xl font-semibold text-editorial-midnight mb-6">Adicionar Novo Candidato</h3>
+                    <form id="add-candidate-form" onsubmit="handleAddCandidate(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-editorial-slate mb-1.5">Nome Completo *</label>
+                                <input type="text" id="cand-name" required placeholder="Ex: Dra. Helena Vasconcelos"
+                                    class="w-full px-4 py-2.5 rounded-lg border border-editorial-border focus:border-editorial-midnight focus:ring-1 focus:ring-editorial-midnight outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-editorial-slate mb-1.5">Idade *</label>
+                                <input type="number" id="cand-age" min="18" max="120" required placeholder="Ex: 52"
+                                    class="w-full px-4 py-2.5 rounded-lg border border-editorial-border focus:border-editorial-midnight focus:ring-1 focus:ring-editorial-midnight outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-editorial-slate mb-1.5">Partido / Movimento *</label>
+                                <input type="text" id="cand-party" required placeholder="Ex: Aliança Cívica"
+                                    class="w-full px-4 py-2.5 rounded-lg border border-editorial-border focus:border-editorial-midnight focus:ring-1 focus:ring-editorial-midnight outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-editorial-slate mb-1.5">Percentagem na Sondagem (%) *</label>
+                                <input type="number" id="cand-poll" min="0" max="100" step="0.1" required placeholder="Ex: 24.5"
+                                    class="w-full px-4 py-2.5 rounded-lg border border-editorial-border focus:border-editorial-midnight focus:ring-1 focus:ring-editorial-midnight outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-editorial-slate mb-1.5">URL da Foto (opcional)</label>
+                                <input type="url" id="cand-photo-url" placeholder="https://..." oninput="previewUrlPhoto()"
+                                    class="w-full px-4 py-2.5 rounded-lg border border-editorial-border focus:border-editorial-midnight focus:ring-1 focus:ring-editorial-midnight outline-none transition">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-editorial-slate mb-1.5">Ou carregar ficheiro de imagem</label>
+                                <input type="file" id="cand-photo-file" accept="image/*" onchange="previewFilePhoto(event)"
+                                    class="w-full text-sm text-editorial-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border file:border-editorial-border file:text-xs file:font-semibold file:bg-slate-50 file:text-editorial-midnight hover:file:bg-slate-100 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <!-- Pré-visualização em Tempo Real -->
+                        <div class="lg:col-span-4 flex flex-col items-center justify-between bg-slate-50/80 rounded-xl p-6 border border-editorial-border">
+                            <span class="text-[11px] font-semibold uppercase tracking-[0.15em] text-editorial-muted">Pré-visualização</span>
+                            <div class="w-36 h-36 rounded-full overflow-hidden bg-slate-200 border-4 border-white shadow-sm flex items-center justify-center my-4">
+                                <img id="photo-preview" src="" alt="Pré-visualização" class="w-full h-full object-cover hidden">
+                                <span id="photo-preview-placeholder" class="text-xs font-medium text-editorial-muted">Sem foto</span>
+                            </div>
+                            <button type="submit"
+                                class="w-full py-3 rounded-lg bg-editorial-midnight hover:bg-slate-800 text-white text-sm font-semibold tracking-wide transition">
+                                Registar Candidato
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Candidatos Existentes -->
+                <div class="card-editorial rounded-2xl overflow-hidden">
+                    <div class="p-6 border-b border-editorial-border flex justify-between items-center">
+                        <h3 class="font-serif text-xl font-semibold text-editorial-midnight">Candidatos Registados</h3>
+                        <span id="admin-count-badge" class="text-xs font-semibold text-editorial-muted bg-slate-100 px-3 py-1 rounded-full">0</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-editorial-muted text-[11px] uppercase tracking-wider border-b border-editorial-border">
+                                    <th class="px-6 py-4 font-semibold">Candidato</th>
+                                    <th class="px-6 py-4 font-semibold">Idade</th>
+                                    <th class="px-6 py-4 font-semibold">Partido</th>
+                                    <th class="px-6 py-4 font-semibold">Sondagem (%)</th>
+                                    <th class="px-6 py-4 font-semibold text-right">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-candidates-tbody" class="divide-y divide-editorial-border text-sm">
+                                <!-- Injetado via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé Editorial Limpo (Sem Logótipo) -->
+    <footer class="border-t border-editorial-border bg-white py-6 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-editorial-muted">
+            <span class="font-serif text-sm text-editorial-midnight font-medium">Presidenciais Xislândia</span>
+            <span>Dados guardados localmente no navegador &middot; Edição 2026</span>
+        </div>
+    </footer>
+
+    <!-- Toast Discreto -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden transform transition-all duration-300 translate-y-3 opacity-0">
+        <div class="bg-editorial-midnight text-white px-5 py-3 rounded-lg shadow-lg border-l-2 border-editorial-gold text-sm font-medium">
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <script>
+        // ======================== CONFIGURAÇÃO E ESTADO ========================
+        const STORAGE_KEY = 'presidenciais_xislandia_v2';
+        const ADMIN_PASSWORD = '0824';
+
+        // Paleta editorial dessaturada e harmoniosa para candidatos
+        const CHART_PALETTE = [
+            '#0F172A', // Midnight
+            '#334155', // Slate
+            '#C5A059', // Soft Gold
+            '#475569', // Cool Slate
+            '#64748B', // Muted Blue-Gray
+            '#92400E', // Deep Amber
+            '#1E3A5F'  // Muted Navy
+        ];
+
+        function createInitialsAvatar(initials, bg) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+                <rect width="400" height="400" fill="${bg}"/>
+                <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle"
+                    font-family="Georgia, serif" font-size="112" font-weight="600" fill="#F8FAFC" opacity="0.95">${initials}</text>
+            </svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        const DEFAULT_CANDIDATES = [
+            {
+                id: 'cand-1',
+                name: 'Beatriz Alencar',
+                age: 49,
+                party: 'Aliança Democrática',
+                poll: 38.5,
+                photo: createInitialsAvatar('BA', '#0F172A')
+            },
+            {
+                id: 'cand-2',
+                name: 'Rodrigo Monteiro',
+                age: 56,
+                party: 'Movimento Futuro Sustentável',
+                poll: 31.2,
+                photo: createInitialsAvatar('RM', '#334155')
+            },
+            {
+                id: 'cand-3',
+                name: 'Henrique Nogueira',
+                age: 61,
+                party: 'Partido Liberal Xislandês',
+                poll: 22.8,
+                photo: createInitialsAvatar('HN', '#92400E')
+            }
+        ];
+
+        let candidates = [];
+        let isAuthenticated = false;
+        let pollsChartInstance = null;
+        let uploadedPhotoBase64 = '';
+        let debateDarkMode = false;
+        let timerMode = 'up'; // 'up', 'down-120', 'down-300'
+
+        const timers = {}; // { [id]: { seconds: 0, running: false, intervalId: null } }
+
+        // ======================== INICIALIZAÇÃO ========================
+        function init() {
+            loadCandidates();
+            syncTimers();
+            renderAll();
+        }
+
+        function loadCandidates() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('presidenciais_xislandia_candidates_v1');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    candidates = Array.isArray(parsed) ? parsed : [...DEFAULT_CANDIDATES];
+                } else {
+                    candidates = [...DEFAULT_CANDIDATES];
+                    saveCandidates();
+                }
+            } catch (e) {
+                candidates = [...DEFAULT_CANDIDATES];
+            }
+        }
+
+        function saveCandidates() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(candidates));
+            } catch (e) {
+                showToast('Aviso: Espaço local insuficiente para guardar esta imagem.');
+            }
+        }
+
+        function getInitialSecondsForMode() {
+            if (timerMode === 'down-120') return 120;
+            if (timerMode === 'down-300') return 300;
+            return 0;
+        }
+
+        function syncTimers() {
+            const ids = new Set(candidates.map(c => c.id));
+            candidates.forEach(c => {
+                if (!timers[c.id]) {
+                    timers[c.id] = { seconds: getInitialSecondsForMode(), running: false, intervalId: null };
+                }
+            });
+            Object.keys(timers).forEach(id => {
+                if (!ids.has(id)) {
+                    if (timers[id].intervalId) clearInterval(timers[id].intervalId);
+                    delete timers[id];
+                }
+            });
+        }
+
+        // ======================== NAVEGAÇÃO ========================
+        function switchTab(tab) {
+            const sections = {
+                polls: document.getElementById('section-polls'),
+                debates: document.getElementById('section-debates'),
+                private: document.getElementById('section-private')
+            };
+            const navs = {
+                polls: document.getElementById('nav-polls'),
+                debates: document.getElementById('nav-debates'),
+                private: document.getElementById('nav-private')
+            };
+
+            Object.values(sections).forEach(s => s.classList.add('hidden'));
+            sections[tab].classList.remove('hidden');
+
+            // Reset estilos nav
+            navs.polls.className = 'whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-editorial-slate hover:text-editorial-midnight hover:bg-slate-100';
+            navs.debates.className = 'whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-editorial-slate hover:text-editorial-midnight hover:bg-slate-100';
+            navs.private.className = 'whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 border border-editorial-border text-editorial-slate hover:border-editorial-midnight hover:text-editorial-midnight';
+
+            if (tab === 'polls') {
+                navs.polls.className = 'whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-editorial-midnight text-white';
+                document.body.classList.remove('debate-dark-mode');
+                renderChart();
+            } else if (tab === 'debates') {
+                navs.debates.className = 'whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-editorial-midnight text-white';
+                if (debateDarkMode) document.body.classList.add('debate-dark-mode');
+            } else {
+                navs.private.className = 'whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-editorial-midnight text-white border border-editorial-midnight';
+                document.body.classList.remove('debate-dark-mode');
+                updatePrivateView();
+            }
+        }
+
+        // ======================== RENDERIZAÇÃO ========================
+        function renderAll() {
+            syncTimers();
+            renderStats();
+            renderChart();
+            renderProfiles();
+            renderDebates();
+            renderAdminTable();
+        }
+
+        function renderStats() {
+            document.getElementById('stat-total-candidates').textContent = candidates.length;
+            document.getElementById('admin-count-badge').textContent = candidates.length;
+
+            if (candidates.length === 0) {
+                document.getElementById('stat-leader-name').textContent = '—';
+                document.getElementById('stat-leader-poll').textContent = 'Sem dados';
+                document.getElementById('stat-total-percent').textContent = '0.0%';
+                document.getElementById('stat-undecided').textContent = '—';
+                return;
+            }
+
+            const sorted = [...candidates].sort((a, b) => b.poll - a.poll);
+            const leader = sorted[0];
+            const totalPct = candidates.reduce((acc, c) => acc + (Number(c.poll) || 0), 0);
+            const diff = Math.max(0, 100 - totalPct);
+
+            document.getElementById('stat-leader-name').textContent = leader.name;
+            document.getElementById('stat-leader-poll').textContent = `${Number(leader.poll).toFixed(1)}% nas sondagens`;
+            document.getElementById('stat-total-percent').textContent = `${totalPct.toFixed(1)}%`;
+            document.getElementById('stat-undecided').textContent = totalPct <= 100
+                ? `${diff.toFixed(1)}% indecisos / outros`
+                : 'A soma ultrapassa os 100%';
+        }
+
+        function renderChart() {
+            const canvas = document.getElementById('pollsChart');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            const sorted = [...candidates].sort((a, b) => b.poll - a.poll);
+            const labels = sorted.map(c => c.name);
+            const data = sorted.map(c => Number(c.poll));
+            const colors = sorted.map((_, idx) => CHART_PALETTE[idx % CHART_PALETTE.length]);
+
+            if (pollsChartInstance) pollsChartInstance.destroy();
+
+            pollsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Intenção de voto (%)',
+                        data,
+                        backgroundColor: colors,
+                        borderRadius: 6,
+                        borderSkipped: false,
+                        barPercentage: 0.55,
+                        maxBarThickness: 72
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0F172A',
+                            titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '600' },
+                            bodyFont: { family: 'Plus Jakarta Sans', size: 13 },
+                            padding: 12,
+                            cornerRadius: 6,
+                            displayColors: false,
+                            callbacks: {
+                                label: ctx => `${ctx.parsed.y.toFixed(1)}% das intenções de voto`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: Math.max(50, Math.ceil(Math.max(...data, 10) / 10) * 10),
+                            border: { display: false },
+                            grid: { color: '#F1F5F9' },
+                            ticks: {
+                                callback: v => v + '%',
+                                color: '#64748B',
+                                font: { family: 'Plus Jakarta Sans', size: 12 }
+                            }
+                        },
+                        x: {
+                            border: { display: false },
+                            grid: { display: false },
+                            ticks: {
+                                color: '#0F172A',
+                                font: { family: 'Plus Jakarta Sans', size: 12, weight: '600' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderProfiles() {
+            const grid = document.getElementById('profiles-grid');
+            if (candidates.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center card-editorial rounded-2xl text-editorial-muted">Nenhum candidato registado. Aceda à Zona Privada para adicionar candidatos.</div>`;
+                return;
+            }
+
+            const sorted = [...candidates].sort((a, b) => b.poll - a.poll);
+            grid.innerHTML = sorted.map((c, idx) => {
+                const fallback = createInitialsAvatar(getInitials(c.name), CHART_PALETTE[idx % CHART_PALETTE.length]);
+                const barColor = CHART_PALETTE[idx % CHART_PALETTE.length];
+                return `
+                    <article class="card-editorial rounded-2xl overflow-hidden flex flex-col">
+                        <div class="aspect-[4/3] bg-slate-100 overflow-hidden relative">
+                            <img src="${c.photo || fallback}" alt="${escapeHtml(c.name)}"
+                                 onerror="this.onerror=null; this.src='${fallback}';"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-6 flex-grow flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-editorial-slate bg-slate-100 px-2.5 py-1 rounded-md mb-3">
+                                    ${escapeHtml(c.party)}
+                                </span>
+                                <h4 class="font-serif text-xl font-semibold text-editorial-midnight leading-snug">${escapeHtml(c.name)}</h4>
+                                <p class="text-xs text-editorial-muted mt-1">${c.age} anos</p>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-slate-100">
+                                <div class="flex items-baseline justify-between mb-2">
+                                    <span class="text-xs font-medium text-editorial-muted">Sondagem atual</span>
+                                    <span class="font-serif text-lg font-semibold text-editorial-midnight">${Number(c.poll).toFixed(1)}%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-500" style="width: ${Math.min(100, c.poll)}%; background-color: ${barColor};"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderDebates() {
+            const grid = document.getElementById('debates-grid');
+            if (candidates.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center card-editorial rounded-2xl text-editorial-muted">Sem candidatos para o debate.</div>`;
+                return;
+            }
+
+            grid.innerHTML = candidates.map((c, idx) => {
+                const t = timers[c.id] || { seconds: getInitialSecondsForMode(), running: false };
+                const fallback = createInitialsAvatar(getInitials(c.name), CHART_PALETTE[idx % CHART_PALETTE.length]);
+                const speakingClass = t.running ? 'timer-speaking' : '';
+                const badgeVisible = t.running ? '' : 'hidden';
+
+                return `
+                    <div id="debate-card-${c.id}" class="card-debate card-editorial rounded-2xl overflow-hidden flex flex-col transition-all duration-300 ${speakingClass}">
+                        <div class="aspect-[4/3] bg-slate-200 relative overflow-hidden">
+                            <img src="${c.photo || fallback}" alt="${escapeHtml(c.name)}"
+                                 onerror="this.onerror=null; this.src='${fallback}';"
+                                 class="w-full h-full object-cover">
+                            <div id="speaking-badge-${c.id}" class="${badgeVisible} absolute top-4 right-4 bg-editorial-gold text-white text-[11px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow">
+                                A falar
+                            </div>
+                        </div>
+                        <div class="p-6 flex flex-col items-center text-center">
+                            <h3 class="font-serif text-2xl font-semibold leading-tight">${escapeHtml(c.name)}</h3>
+                            <p class="debate-text-muted text-xs font-medium uppercase tracking-wider text-editorial-muted mt-1">${escapeHtml(c.party)}</p>
+
+                            <div id="timer-display-${c.id}" class="debate-timer-digits font-sans text-5xl sm:text-6xl font-bold tracking-tight tabular-nums my-6 select-none">
+                                ${formatTime(t.seconds)}
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3 w-full">
+                                <button id="timer-toggle-${c.id}" onclick="toggleTimer('${c.id}')"
+                                    class="py-3 rounded-lg text-sm font-semibold transition ${t.running ? 'bg-editorial-gold text-white hover:opacity-90' : 'bg-editorial-midnight text-white hover:bg-slate-800'}">
+                                    ${t.running ? 'Pausar' : 'Iniciar'}
+                                </button>
+                                <button onclick="resetTimer('${c.id}')"
+                                    class="debate-btn-secondary py-3 rounded-lg border border-editorial-border bg-white hover:bg-slate-50 text-editorial-midnight text-sm font-semibold transition">
+                                    Reiniciar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ======================== CRONÓMETROS ========================
+        function formatTime(totalSeconds) {
+            const s = Math.max(0, totalSeconds);
+            const mins = Math.floor(s / 60);
+            const secs = s % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function changeTimerMode() {
+            timerMode = document.getElementById('timer-mode-select').value;
+            resetAllTimers();
+            showToast('Modo de cronómetro atualizado.');
+        }
+
+        function toggleTimer(id) {
+            const t = timers[id];
+            if (!t) return;
+
+            if (t.running) {
+                clearInterval(t.intervalId);
+                t.intervalId = null;
+                t.running = false;
+            } else {
+                t.running = true;
+                t.intervalId = setInterval(() => {
+                    if (timerMode === 'up') {
+                        t.seconds++;
+                    } else {
+                        if (t.seconds > 0) {
+                            t.seconds--;
+                        } else {
+                            clearInterval(t.intervalId);
+                            t.intervalId = null;
+                            t.running = false;
+                            showToast('Tempo esgotado!');
+                        }
+                    }
+                    updateTimerCardUI(id);
+                }, 1000);
+            }
+            updateTimerCardUI(id);
+        }
+
+        function resetTimer(id) {
+            const t = timers[id];
+            if (!t) return;
+            if (t.intervalId) {
+                clearInterval(t.intervalId);
+                t.intervalId = null;
+            }
+            t.running = false;
+            t.seconds = getInitialSecondsForMode();
+            updateTimerCardUI(id);
+        }
+
+        function pauseAllTimers() {
+            Object.keys(timers).forEach(id => {
+                if (timers[id].running) {
+                    clearInterval(timers[id].intervalId);
+                    timers[id].intervalId = null;
+                    timers[id].running = false;
+                    updateTimerCardUI(id);
+                }
+            });
+            showToast('Todos os cronómetros foram pausados.');
+        }
+
+        function resetAllTimers() {
+            Object.keys(timers).forEach(id => resetTimer(id));
+        }
+
+        function updateTimerCardUI(id) {
+            const t = timers[id];
+            const card = document.getElementById(`debate-card-${id}`);
+            const display = document.getElementById(`timer-display-${id}`);
+            const btn = document.getElementById(`timer-toggle-${id}`);
+            const badge = document.getElementById(`speaking-badge-${id}`);
+
+            if (display) display.textContent = formatTime(t.seconds);
+            if (card) card.classList.toggle('timer-speaking', t.running);
+            if (badge) badge.classList.toggle('hidden', !t.running);
+            if (btn) {
+                btn.textContent = t.running ? 'Pausar' : 'Iniciar';
+                btn.className = `py-3 rounded-lg text-sm font-semibold transition ${t.running ? 'bg-editorial-gold text-white hover:opacity-90' : 'bg-editorial-midnight text-white hover:bg-slate-800'}`;
+            }
+        }
+
+        function toggleDebateDarkMode() {
+            debateDarkMode = !debateDarkMode;
+            document.body.classList.toggle('debate-dark-mode', debateDarkMode);
+            document.getElementById('btn-debate-theme').textContent = debateDarkMode ? 'Fundo Claro' : 'Fundo Escuro';
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // ======================== ZONA PRIVADA ========================
+        function updatePrivateView() {
+            const loginView = document.getElementById('private-login-view');
+            const dashView = document.getElementById('private-dashboard-view');
+            if (isAuthenticated) {
+                loginView.classList.add('hidden');
+                dashView.classList.remove('hidden');
+                renderAdminTable();
+            } else {
+                loginView.classList.remove('hidden');
+                dashView.classList.add('hidden');
+                document.getElementById('login-error').classList.add('hidden');
+                document.getElementById('login-password').value = '';
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const val = document.getElementById('login-password').value.trim();
+            if (val === ADMIN_PASSWORD) {
+                isAuthenticated = true;
+                updatePrivateView();
+                showToast('Sessão iniciada.');
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            isAuthenticated = false;
+            updatePrivateView();
+            showToast('Sessão terminada.');
+        }
+
+        // ======================== GESTÃO DE CANDIDATOS ========================
+        function previewUrlPhoto() {
+            const url = document.getElementById('cand-photo-url').value.trim();
+            if (url) {
+                uploadedPhotoBase64 = '';
+                document.getElementById('cand-photo-file').value = '';
+                showPreview(url);
+            } else if (!uploadedPhotoBase64) {
+                clearPreview();
+            }
+        }
+
+        function previewFilePhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                uploadedPhotoBase64 = ev.target.result;
+                document.getElementById('cand-photo-url').value = '';
+                showPreview(uploadedPhotoBase64);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showPreview(src) {
+            const img = document.getElementById('photo-preview');
+            const ph = document.getElementById('photo-preview-placeholder');
+            img.src = src;
+            img.classList.remove('hidden');
+            ph.classList.add('hidden');
+        }
+
+        function clearPreview() {
+            const img = document.getElementById('photo-preview');
+            const ph = document.getElementById('photo-preview-placeholder');
+            img.src = '';
+            img.classList.add('hidden');
+            ph.classList.remove('hidden');
+        }
+
+        function handleAddCandidate(e) {
+            e.preventDefault();
+            const name = document.getElementById('cand-name').value.trim();
+            const age = parseInt(document.getElementById('cand-age').value, 10);
+            const party = document.getElementById('cand-party').value.trim();
+            const poll = parseFloat(document.getElementById('cand-poll').value);
+            const urlPhoto = document.getElementById('cand-photo-url').value.trim();
+            const photo = uploadedPhotoBase64 || urlPhoto || createInitialsAvatar(getInitials(name), CHART_PALETTE[candidates.length % CHART_PALETTE.length]);
+
+            candidates.push({
+                id: 'cand-' + Date.now(),
+                name,
+                age,
+                party,
+                poll: isNaN(poll) ? 0 : Math.max(0, Math.min(100, poll)),
+                photo
+            });
+
+            saveCandidates();
+            renderAll();
+            document.getElementById('add-candidate-form').reset();
+            uploadedPhotoBase64 = '';
+            clearPreview();
+            showToast(`"${name}" adicionado com sucesso.`);
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('admin-candidates-tbody');
+            if (!tbody) return;
+            if (candidates.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-10 text-center text-editorial-muted">Sem candidatos registados.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = candidates.map((c, idx) => {
+                const fallback = createInitialsAvatar(getInitials(c.name), CHART_PALETTE[idx % CHART_PALETTE.length]);
+                return `
+                    <tr class="hover:bg-slate-50/70 transition">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <img src="${c.photo || fallback}" alt="${escapeHtml(c.name)}"
+                                     onerror="this.onerror=null; this.src='${fallback}';"
+                                     class="w-10 h-10 rounded-full object-cover border border-editorial-border flex-shrink-0">
+                                <span class="font-semibold text-editorial-midnight">${escapeHtml(c.name)}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-editorial-slate">${c.age}</td>
+                        <td class="px-6 py-4 text-editorial-slate">${escapeHtml(c.party)}</td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" min="0" max="100" step="0.1" value="${c.poll}"
+                                    onchange="updateCandidatePoll('${c.id}', this.value)"
+                                    class="w-20 px-2.5 py-1.5 rounded-md border border-editorial-border text-sm font-semibold text-editorial-midnight outline-none focus:border-editorial-midnight">
+                                <span class="text-editorial-muted text-xs">%</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <button onclick="removeCandidate('${c.id}')"
+                                class="text-xs font-semibold text-red-600 hover:text-red-800 px-3 py-1.5 rounded-md hover:bg-red-50 transition">
+                                Remover
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateCandidatePoll(id, value) {
+            const val = parseFloat(value);
+            if (isNaN(val)) return;
+            const c = candidates.find(x => x.id === id);
+            if (c) {
+                c.poll = Math.max(0, Math.min(100, val));
+                saveCandidates();
+                renderStats();
+                renderChart();
+                renderProfiles();
+                showToast(`Sondagem de "${c.name}" atualizada.`);
+            }
+        }
+
+        function removeCandidate(id) {
+            const c = candidates.find(x => x.id === id);
+            if (!c) return;
+            candidates = candidates.filter(x => x.id !== id);
+            saveCandidates();
+            renderAll();
+            showToast(`"${c.name}" removido.`);
+        }
+
+        // ======================== UTILITÁRIOS ========================
+        function getInitials(name) {
+            const parts = name.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            t.classList.remove('hidden', 'translate-y-3', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.add('translate-y-3', 'opacity-0');
+                setTimeout(() => t.classList.add('hidden'), 300);
+            }, 2800);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
